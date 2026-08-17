@@ -1,0 +1,133 @@
+{
+  "name": "LIQUI MOLY Thailand CI Rule Map",
+  "version": "Agent 01 MVP V1",
+  "authority_order": [
+    "LIQUI MOLY Design Manual 2025",
+    "Thailand Working Standard",
+    "Thailand Approved Final Artwork",
+    "Legacy Catalogue Content (content only, not visual training)"
+  ],
+  "hard_rules": [
+    {
+      "id": "LOGO_REQUIRED",
+      "category": "Logo",
+      "weight": 15,
+      "rule": "LIQUI MOLY logo must be part of the communication design.",
+      "source": "Design Manual p45",
+      "severity": "critical"
+    },
+    {
+      "id": "STRIPE_VERTICAL_ORDER",
+      "category": "Racing Stripe",
+      "weight": 4,
+      "rule": "For a vertical racing stripe, blue is on the left and red is on the right; do not reverse.",
+      "source": "Design Manual stripe rules",
+      "severity": "high"
+    },
+    {
+      "id": "STRIPE_STRAIGHT",
+      "category": "Racing Stripe",
+      "weight": 4,
+      "rule": "Racing stripe is used horizontally or vertically as a straight graphic element; do not curve, skew, or use perspective.",
+      "source": "Design Manual stripe rules",
+      "severity": "high"
+    },
+    {
+      "id": "STRIPE_HORIZONTAL_BLUE_CONTINUOUS",
+      "category": "Racing Stripe",
+      "weight": 4,
+      "rule": "When the horizontal racing stripe is used at the bottom, the blue stripe must remain continuous and must not be broken into decorative segments.",
+      "source": "Thailand hard rule confirmed by Headbutt",
+      "severity": "critical"
+    },
+    {
+      "id": "STRIPE_COLOR_ORDER",
+      "category": "Racing Stripe",
+      "weight": 3,
+      "rule": "Brand racing stripe construction uses blue, white and red in the approved relationship. Do not invent unrelated accent bars and call them racing stripes.",
+      "source": "Design Manual stripe construction",
+      "severity": "high"
+    }
+  ],
+  "design_principles": [
+    {
+      "id": "DESIGN_CHARACTER",
+      "category": "Layout",
+      "weight": 7,
+      "rule": "Communication should feel big, clear, direct and consistent.",
+      "source": "Design Manual core virtues"
+    },
+    {
+      "id": "VISUAL_LANGUAGE",
+      "category": "Visual Language",
+      "weight": 8,
+      "rule": "Use bright, white-heavy imagery with reduced detail. Red and blue act as accents; cut-outs and full-format scenes may complement each other.",
+      "source": "Design Manual p42"
+    },
+    {
+      "id": "HEADLINE_SCALE",
+      "category": "Typography",
+      "weight": 5,
+      "rule": "Headline should be as large and bold as the format and composition allow.",
+      "source": "Design Manual p47"
+    },
+    {
+      "id": "LATIN_TYPEFACE",
+      "category": "Typography",
+      "weight": 3,
+      "rule": "Latin typography follows DIN Pro hierarchy: Black headline, Bold subheadline, Regular body, Light/Regular small print.",
+      "source": "Design Manual typography"
+    },
+    {
+      "id": "THAI_TYPEFACE",
+      "category": "Typography",
+      "weight": 2,
+      "rule": "Thai typography uses the Thailand working typeface supplied by Headbutt; preserve the same hierarchy and character as the global system.",
+      "source": "Thailand Working Standard"
+    },
+    {
+      "id": "HORIZONTAL_GRID",
+      "category": "Layout",
+      "weight": 2,
+      "rule": "Horizontal layout modular unit S equals 1/8 of total height; margins equal 1/2 S where the modular system is applicable.",
+      "source": "Design Manual p46"
+    },
+    {
+      "id": "VERTICAL_GRID",
+      "category": "Layout",
+      "weight": 2,
+      "rule": "Vertical layout modular unit S equals 1/10 of total height; page margins equal 1/2 S where the modular system is applicable.",
+      "source": "Design Manual p49"
+    },
+    {
+      "id": "LOGO_DESCRIPTOR_VERTICAL",
+      "category": "Logo",
+      "weight": 1,
+      "rule": "Vertical logo-to-claim/descriptor spacing is 1.5X, including Thai scripts.",
+      "source": "Design Manual p20-21"
+    },
+    {
+      "id": "LOGO_DESCRIPTOR_HORIZONTAL",
+      "category": "Logo",
+      "weight": 1,
+      "rule": "Horizontal logo-to-descriptor spacing is 2X.",
+      "source": "Design Manual p23-25"
+    }
+  ],
+  "score_weights": {
+    "logo": 15,
+    "racing_stripe": 15,
+    "typography": 10,
+    "visual_language": 15,
+    "product_accuracy": 25,
+    "claim_accuracy": 15,
+    "clarity": 5
+  },
+  "thresholds": [
+    {"min": 90, "status": "PASS", "color": "green"},
+    {"min": 80, "status": "PASS WITH REVIEW", "color": "lime"},
+    {"min": 70, "status": "REVIEW", "color": "yellow"},
+    {"min": 60, "status": "REVISION REQUIRED", "color": "orange"},
+    {"min": 0, "status": "HIGH BRAND RISK", "color": "red"}
+  ]
+}

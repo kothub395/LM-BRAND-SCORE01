@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Agent 01_Brand Score 2026</title>
+  <style>
+    :root{--blue:#00519e;--red:#e2001a;--ink:#111827;--muted:#64748b;--bg:#f3f5f7;--card:#fff;--line:#dbe1e7;--green:#12824c;--yellow:#b87800;--orange:#d35b00}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);font-family:Arial,"Noto Sans Thai",sans-serif;color:var(--ink)}
+    .top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+    .brandbar{height:8px;background:linear-gradient(to bottom,var(--blue) 0 43%,#fff 43% 57%,var(--red) 57% 100%)}
+    .head{max-width:1240px;margin:auto;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .title{display:flex;align-items:center;gap:14px}.badge{width:64px;height:54px;border-radius:7px;overflow:hidden;color:#fff;font-weight:900;line-height:1;text-align:center;box-shadow:0 3px 12px #0002}
+    .badge .b{background:var(--blue);padding:7px 4px 5px}.badge .r{background:var(--red);padding:5px 4px 7px}
+    h1{font-size:22px;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:4px}.status{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:7px 10px;background:#fafafa}
+    .wrap{max-width:1240px;margin:22px auto;padding:0 22px}.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}.tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:1.02fr .98fr;gap:18px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 4px 18px #0f172a0a}.card h2{margin:0 0 5px;font-size:19px}.hint{font-size:13px;color:var(--muted);line-height:1.5}
+    .drop{margin-top:16px;border:2px dashed #aab7c4;border-radius:14px;min-height:270px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;cursor:pointer;background:#fbfcfd;position:relative;overflow:hidden}.drop.drag{border-color:var(--blue);background:#eef6ff}.drop img{max-width:100%;max-height:360px;border-radius:8px;display:none}.drop .empty strong{display:block;font-size:18px;margin-bottom:8px}.drop input{display:none}
+    label{font-size:13px;font-weight:700;display:block;margin:13px 0 6px} select,textarea,input[type=number]{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:11px;background:#fff;font:inherit} textarea{min-height:96px;resize:vertical}.btn{border:0;border-radius:9px;background:var(--blue);color:#fff;font-weight:800;padding:12px 16px;cursor:pointer}.btn.secondary{background:#fff;color:var(--blue);border:1px solid var(--blue)}.btn.red{background:var(--red)}.actions{display:flex;gap:9px;margin-top:14px;align-items:center}.loading{display:none;color:var(--muted);font-size:13px}
+    .scorebox{display:flex;align-items:center;gap:16px;margin:8px 0 18px}.score{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--blue) calc(var(--score)*1%),#e8edf2 0);position:relative}.score:after{content:"";width:82px;height:82px;border-radius:50%;background:#fff;position:absolute}.score span{z-index:1;font-weight:900;font-size:29px}.scoremeta b{font-size:19px}.pill{display:inline-block;border-radius:999px;padding:5px 9px;background:#eef2f6;font-size:11px;font-weight:800;margin-top:7px}
+    .metric{display:grid;grid-template-columns:145px 1fr 42px;gap:10px;align-items:center;margin:9px 0;font-size:12px}.bar{height:8px;background:#e7ebef;border-radius:99px;overflow:hidden}.fill{height:100%;background:var(--blue);border-radius:99px}.section{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}.section h3{font-size:14px;margin:0 0 9px}.item{border-left:4px solid #aab7c4;padding:8px 10px;background:#fafbfc;margin:7px 0;border-radius:0 8px 8px 0;font-size:13px;line-height:1.45}.item.critical{border-color:var(--red);background:#fff5f5}.item.review{border-color:#e8a000;background:#fffaf0}.item.ok{border-color:var(--green);background:#f3fff8}.src{font-size:11px;color:var(--muted);margin-top:3px}
+    .askbox{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px}.askbox textarea{min-height:76px}.answer{white-space:pre-wrap;line-height:1.6;background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:14px;min-height:170px;margin-top:14px}
+    .dash{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}@media(max-width:850px){.dash{grid-template-columns:repeat(2,1fr)}}.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}.kpi .n{font-size:28px;font-weight:900}.kpi .l{font-size:12px;color:var(--muted);margin-top:4px}.recent{width:100%;border-collapse:collapse;font-size:12px;margin-top:15px}.recent th,.recent td{text-align:left;padding:9px;border-bottom:1px solid var(--line)}
+    .footer-note{font-size:11px;color:var(--muted);margin-top:15px;line-height:1.5}.hard{background:#fff7f7;border:1px solid #ffd2d2;color:#7f1d1d;border-radius:10px;padding:10px 12px;font-size:12px;margin-top:13px}
+  </style>
+</head>
+<body>
+<div class="top"><div class="brandbar"></div><div class="head">
+  <div class="title"><div class="badge"><div class="b">LIQUI</div><div class="r">MOLY</div></div><div><h1>Agent 01_Brand Score 2026</h1><div class="sub">CI Guardian × Product Knowledge × Human Review</div></div></div>
+  <div class="status" id="runtime">กำลังตรวจสถานะ…</div>
+</div></div>
+<div class="wrap">
+  <div class="tabs"><button class="tab active" data-tab="check">ตรวจ Artwork / Social</button><button class="tab" data-tab="ask">Ask LIQUI MOLY</button><button class="tab" data-tab="dash">Dashboard</button></div>
+
+  <section id="check" class="panel active"><div class="grid">
+    <div class="card"><h2>1. Upload</h2><div class="hint">ลาก JPG / PNG / WEBP เข้ามา แล้วเลือกประเภทงาน ระบบจะตรวจ CI, Product Accuracy และ Content Claim</div>
+      <div class="drop" id="drop"><div class="empty" id="empty"><strong>วางภาพที่นี่ หรือคลิกเพื่อเลือกไฟล์</strong><span class="hint">MVP รองรับไฟล์ภาพสูงสุด 12 MB</span></div><img id="preview"/><input type="file" id="file" accept="image/jpeg,image/png,image/webp"/></div>
+      <label>ประเภทงาน</label><select id="kind"><option>Artwork</option><option>Social Post</option></select>
+      <label>Caption / Brief / ข้อความบนโพสต์ (ถ้ามี)</label><textarea id="caption" placeholder="เช่น Promotion T3800 10W-40 / Caption Facebook / Claim ที่ต้องการตรวจ"></textarea>
+      <div class="hard"><b>Priority Gate:</b> Logo และ Racing Stripe เป็น Brand Asset ควบคุม — หากใช้ Racing Stripe ด้านล่าง เส้น Blue ต้องต่อเนื่อง ไม่ขาด; Vertical Stripe = Blue ซ้าย / Red ขวา</div>
+      <div class="actions"><button class="btn" id="analyze">CHECK BRAND</button><span class="loading" id="loading">กำลังตรวจ…</span></div>
+    </div>
+    <div class="card"><h2>2. Brand Score</h2><div class="hint" id="scorehint">ผลตรวจจะแสดงด้านล่าง พร้อมคำแนะนำแก้ไข</div>
+      <div id="results"><div class="scorebox"><div class="score" style="--score:0"><span>–</span></div><div class="scoremeta"><b>ยังไม่มีผลตรวจ</b><div class="pill">AI ADVISORY / HUMAN FINAL</div></div></div></div>
+      <div class="section"><h3>Headbutt Review</h3><div class="hint">ให้คะแนนกลับเพื่อสร้าง Human Feedback Dataset</div><label>คะแนนของคุณ (0–100)</label><input type="number" id="humanScore" min="0" max="100" placeholder="เช่น 88"/><label>ประเมิน AI</label><select id="verdict"><option>Correct</option><option>Partially Correct</option><option>Incorrect</option></select><label>Reviewer Comment</label><textarea id="comment" placeholder="เช่น AI ตรวจ Racing Stripe ถูกต้อง / Product Claim นี้ต้องให้ Brand Owner ยืนยัน"></textarea><button class="btn secondary" id="saveReview">SAVE HUMAN REVIEW</button><span class="hint" id="reviewStatus"></span></div>
+    </div>
+  </div></section>
+
+  <section id="ask" class="panel"><div class="card"><h2>Ask LIQUI MOLY</h2><div class="hint">ถาม Product Knowledge หรือ CI เช่น “#48393 คืออะไร”, “T3800 มีขนาดอะไร”, “Racing Stripe แนวตั้งวางอย่างไร”</div><div class="askbox"><textarea id="question" placeholder="พิมพ์คำถาม…"></textarea><button class="btn" id="askBtn">ASK</button></div><div class="answer" id="answer">คำตอบจะแสดงที่นี่</div></div></section>
+
+  <section id="dash" class="panel"><div class="dash" id="kpis"></div><div class="card" style="margin-top:14px"><h2>Recent Checks</h2><table class="recent"><thead><tr><th>เวลา</th><th>ไฟล์</th><th>ประเภท</th><th>Score</th><th>Status</th></tr></thead><tbody id="recent"></tbody></table></div></section>
+
+  <div class="footer-note">Agent 01_Brand Score 2026 เป็นระบบ Pre-check / Brand Governance Assistant ไม่ใช่ผู้อนุมัติขั้นสุดท้าย การอนุมัติสุดท้ายต้องเป็นผู้มีอำนาจของ Headbutt / Brand Owner. Product facts ใช้ฐาน Product Master V2; Recommendations ไม่ใช่ Approvals.</div>
+</div>
+<script>
+let selectedFile=null, lastResult=null;
+const $=id=>document.getElementById(id);
+async function api(path, opts={}){const r=await fetch(path,opts); if(!r.ok) throw new Error(await r.text()); return r.json()}
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');if(b.dataset.tab==='dash')loadDash()});
+
+const drop=$('drop'), file=$('file'); drop.onclick=()=>file.click(); drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')}; drop.ondragleave=()=>drop.classList.remove('drag'); drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');setFile(e.dataTransfer.files[0])}; file.onchange=()=>setFile(file.files[0]);
+function setFile(f){if(!f)return;selectedFile=f; const url=URL.createObjectURL(f);$('preview').src=url;$('preview').style.display='block';$('empty').style.display='none'}
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function renderResult(r){lastResult=r; const max={logo:15,racing_stripe:15,typography:10,visual_language:15,product_accuracy:25,claim_accuracy:15,clarity:5}; const labels={logo:'Logo',racing_stripe:'Racing Stripe',typography:'Typography',visual_language:'Visual / Layout',product_accuracy:'Product Accuracy',claim_accuracy:'Claim Accuracy',clarity:'Communication Clarity'};
+ let m=''; Object.keys(max).forEach(k=>{let v=r.scores?.[k]||0;m+=`<div class="metric"><b>${labels[k]}</b><div class="bar"><div class="fill" style="width:${v/max[k]*100}%"></div></div><span>${v}/${max[k]}</span></div>`});
+ const items=(arr,cls)=> (arr||[]).map(x=>`<div class="item ${cls}"><b>${esc(x.topic||x.rule_id||'')}</b> — ${esc(x.finding||x.instruction||'')} ${x.action?`<div><b>แก้ไข:</b> ${esc(x.action)}</div>`:''}${x.source?`<div class="src">Source: ${esc(x.source)}</div>`:''}</div>`).join('');
+ $('results').innerHTML=`<div class="scorebox"><div class="score" style="--score:${r.total_score}"><span>${r.total_score}</span></div><div class="scoremeta"><b>${esc(r.status)}</b><div class="hint">AI Confidence ${r.confidence}%</div><div class="pill">${esc(r.content_kind||'')}</div></div></div>${m}<div class="section"><h3>Hard Rule Flags</h3>${items(r.hard_rule_flags,'critical')||'<div class="item ok">ไม่พบ Hard Rule Flag ที่ระบบรายงาน</div>'}</div><div class="section"><h3>Verified</h3>${items(r.verified,'ok')||'<div class="item">ไม่มีรายการ</div>'}</div><div class="section"><h3>Review / ต้องตรวจเพิ่ม</h3>${items(r.review,'review')||'<div class="item">ไม่มีรายการ</div>'}</div><div class="section"><h3>Unsupported / Missing</h3>${items(r.unsupported_or_missing,'critical')||'<div class="item">ไม่มีรายการ</div>'}</div><div class="section"><h3>Recommended Revision</h3>${(r.recommended_revisions||[]).map(x=>`<div class="item review"><b>P${x.priority||'-'} ${esc(x.topic)}</b> — ${esc(x.instruction)}</div>`).join('')||'<div class="item">ไม่มีรายการ</div>'}</div><div class="section"><h3>Summary</h3><div class="item">${esc(r.summary_th)}</div></div>`;
+}
+$('analyze').onclick=async()=>{if(!selectedFile){alert('กรุณาเลือกภาพก่อน');return}$('loading').style.display='inline';try{const fd=new FormData();fd.append('file',selectedFile);fd.append('content_kind',$('kind').value);fd.append('caption',$('caption').value);const r=await api('/api/analyze',{method:'POST',body:fd});renderResult(r)}catch(e){alert('ตรวจไม่สำเร็จ: '+e.message)}finally{$('loading').style.display='none'}};
+
+$('saveReview').onclick=async()=>{if(!lastResult){$('reviewStatus').textContent=' กรุณาตรวจ Artwork ก่อน';return}let hs=parseInt($('humanScore').value);if(Number.isNaN(hs)||hs<0||hs>100){$('reviewStatus').textContent=' คะแนนต้องอยู่ระหว่าง 0–100';return}try{await api('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({analysis_id:lastResult.analysis_id,human_score:hs,verdict:$('verdict').value,comment:$('comment').value,ai_total_score:lastResult.total_score,content_type:lastResult.content_kind,filename:lastResult.filename})});$('reviewStatus').textContent=' ✓ บันทึกแล้ว'}catch(e){$('reviewStatus').textContent=' บันทึกไม่สำเร็จ'}};
+
+$('askBtn').onclick=async()=>{let q=$('question').value.trim();if(!q)return;$('answer').textContent='กำลังค้น…';try{const r=await api('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});$('answer').textContent=r.answer}catch(e){$('answer').textContent='เกิดข้อผิดพลาด: '+e.message}};
+
+async function loadDash(){try{const d=await api('/api/dashboard');const arr=[['Checks',d.analyses],['Avg Brand Score',d.average_brand_score],['Human Reviews',d.human_reviews],['Avg Human Score',d.average_human_score]];$('kpis').innerHTML=arr.map(x=>`<div class="kpi"><div class="n">${x[1]}</div><div class="l">${x[0]}</div></div>`).join('');$('recent').innerHTML=(d.recent||[]).map(x=>`<tr><td>${esc((x.created_at||'').slice(0,19))}</td><td>${esc(x.filename)}</td><td>${esc(x.content_type)}</td><td><b>${x.score}</b></td><td>${esc(x.status)}</td></tr>`).join('')}catch(e){}}
+
+api('/api/status').then(s=>{$('runtime').textContent=s.ai_mode?`AI MODE • ${s.model} • ${s.products} products / ${s.skus} SKU`:`DEMO MODE • ${s.products} products / ${s.skus} SKU • ตั้ง OPENAI_API_KEY เพื่อเปิด Vision AI`}).catch(()=>{$('runtime').textContent='Offline'});
+</script>
+</body></html>

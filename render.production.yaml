@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: agent-01-brand-score-2026
+    runtime: docker
+    plan: starter
+    region: singapore
+    healthCheckPath: /health
+    disk:
+      name: agent01-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-5
+      - key: AGENT01_USERNAME
+        sync: false
+      - key: AGENT01_PASSWORD
+        sync: false
+      - key: AGENT01_DB_PATH
+        value: /var/data/agent01_reviews.db

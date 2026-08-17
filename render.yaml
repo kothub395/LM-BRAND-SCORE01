@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: agent-01-brand-score-2026
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-5
+      - key: AGENT01_USERNAME
+        sync: false
+      - key: AGENT01_PASSWORD
+        sync: false
