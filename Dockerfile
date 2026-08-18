@@ -5,5 +5,5 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 COPY run.py ./run.py
 ENV PYTHONUNBUFFERED=1
-EXPOSE 8011
+EXPOSE 10000
 CMD ["python","run.py"]
