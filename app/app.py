@@ -625,7 +625,7 @@ def ask(req: AskRequest):
     wants_ci = any(w in question.lower() for w in ci_words)
 
     if ai_enabled():
-    client = api_client()
+        client = api_client()
 
     ctx = {
         "ci": ci_excerpt() if wants_ci else {"note": "CI not requested"},
