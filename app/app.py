@@ -30,7 +30,27 @@ with open(DATA / "ci_rules.json", "r", encoding="utf-8") as f:
     CI_RULES = json.load(f)
 with open(DATA / "agent_system_prompt.txt", "r", encoding="utf-8") as f:
     SYSTEM_PROMPT = f.read()
+AI_PROVIDER = os.getenv("AI_PROVIDER", "local").strip().lower()
 
+GEMINI_MODEL = os.getenv(
+    "GEMINI_MODEL",
+    "gemini-3.1-flash-lite"
+).strip()
+
+GEMINI_API_KEY = os.getenv(
+    "GEMINI_API_KEY",
+    ""
+).strip()
+
+OPENAI_MODEL = os.getenv(
+    "OPENAI_MODEL",
+    "gpt-5"
+).strip()
+
+OPENAI_API_KEY = os.getenv(
+    "OPENAI_API_KEY",
+    ""
+).strip()
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-5")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
 
