@@ -371,28 +371,20 @@ def root():
 
 @app.get("/api/status")
 def status():
-
-    provider = get_ai_provider()
-
-    if provider == "gemini":
-        model = GEMINI_MODEL
-
-    elif provider == "openai":
-        model = OPENAI_MODEL
-
-    else:
-        model = None
+    openai_key = os.getenv("OPENAI_API_KEY", "").strip()
+    openai_model = os.getenv("OPENAI_MODEL", "gpt-5").strip()
 
     return {
         "name": "Agent 01_Brand Score 2026",
         "version": "FREE PILOT 0.2",
-        "ai_mode": ai_enabled(),
-        "ai_provider": provider,
-        "model": model,
-        "products": len(PRODUCT_KB["products"]),
-        "skus": len(PRODUCT_KB["skus"]),
-        "ci_rules": len(CI_RULES["hard_rules"]) +
-                    len(CI_RULES["design_principles"]),
+        "ai_mode": bool(openai_key),
+        "model": openai_model if openai_key else None,
+        "products": len(PRODUCT_KB.get("products", [])),
+        "skus": len(PRODUCT_KB.get("skus", [])),
+        "ci_rules": (
+            len(CI_RULES.get("hard_rules", []))
+            + len(CI_RULES.get("design_principles", []))
+        ),
         "supported_uploads": [
             "image/jpeg",
             "image/png",
