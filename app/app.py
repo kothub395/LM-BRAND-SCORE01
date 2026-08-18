@@ -30,11 +30,14 @@ with open(DATA / "ci_rules.json", "r", encoding="utf-8") as f:
     CI_RULES = json.load(f)
 with open(DATA / "agent_system_prompt.txt", "r", encoding="utf-8") as f:
     SYSTEM_PROMPT = f.read()
-AI_PROVIDER = os.getenv("AI_PROVIDER", "local").strip().lower()
+AI_PROVIDER = os.getenv(
+    "AI_PROVIDER",
+    "local"
+).strip().lower()
 
 GEMINI_MODEL = os.getenv(
     "GEMINI_MODEL",
-    "gemini-3.1-flash-lite"
+    "gemini-3.5-flash-lite"
 ).strip()
 
 GEMINI_API_KEY = os.getenv(
@@ -51,8 +54,6 @@ OPENAI_API_KEY = os.getenv(
     "OPENAI_API_KEY",
     ""
 ).strip()
-OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-5")
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
 
 app = FastAPI(title="Agent 01_Brand Score 2026", version="0.1.1")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
@@ -80,7 +81,14 @@ async def shared_team_auth(request, call_next):
 
 @app.get("/health")
 def health():
-    return {"ok": True, "app": "Agent 01_Brand Score 2026", "ai_mode": bool(OPENAI_API_KEY)}
+    return {
+        "ok": True,
+        "app": "Agent 01_Brand Score 2026",
+        "version": "FREE PILOT 0.2",
+        "ai_mode": ai_enabled(),
+        "ai_provider": active_provider(),
+        "model": active_model()
+    }
 
 
 def init_db():
@@ -208,11 +216,49 @@ def try_json(text: str):
     return None
 
 
+def active_provider():
+    if AI_PROVIDER == "gemini" and GEMINI_API_KEY:
+        return "gemini"
+
+    if AI_PROVIDER == "openai" and OPENAI_API_KEY:
+        return "openai"
+
+    return "local"
+
+
+def active_model():
+    provider = active_provider()
+
+    if provider == "gemini":
+        return GEMINI_MODEL
+
+    if provider == "openai":
+        return OPENAI_MODEL
+
+    return None
+
+
+def ai_enabled():
+    return active_provider() in {"gemini", "openai"}
+
+
 def api_client():
-    if not OPENAI_API_KEY:
-        return None
     from openai import OpenAI
-    return OpenAI(api_key=OPENAI_API_KEY)
+
+    provider = active_provider()
+
+    if provider == "gemini":
+        return OpenAI(
+            api_key=GEMINI_API_KEY,
+            base_url="https://generativelanguage.googleapis.com/v1beta/openai/"
+        )
+
+    if provider == "openai":
+        return OpenAI(
+            api_key=OPENAI_API_KEY
+        )
+
+    return None
 
 
 def image_data_url(raw: bytes, content_type: str):
@@ -242,58 +288,175 @@ Every category score must stay within its maximum. total_score must equal their 
 
 def model_detect(raw: bytes, content_type: str, caption: str):
     client = api_client()
+
     if not client:
         return []
-    prompt = "Identify LIQUI MOLY product names, product codes, pack sizes and visible marketing claims in this artwork/social post. Return a short comma-separated list of detected product names/codes only. Do not guess."
+
+    prompt = (
+        "Identify LIQUI MOLY product names, product codes, pack sizes "
+        "and visible marketing claims in this uploaded artwork. "
+        "Return concise text containing only what can reasonably be seen. "
+        "Do not invent product facts."
+    )
+
     if caption:
         prompt += f"\nCaption/context: {caption}"
-    response = client.responses.create(
-        model=OPENAI_MODEL,
-        input=[{
-            "role": "user",
-            "content": [
-                {"type": "input_text", "text": prompt},
-                {"type": "input_image", "image_url": image_data_url(raw, content_type), "detail": "high"}
+
+    provider = active_provider()
+
+    if provider == "gemini":
+        response = client.chat.completions.create(
+            model=active_model(),
+            messages=[
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": prompt
+                        },
+                        {
+                            "type": "image_url",
+                            "image_url": {
+                                "url": image_data_url(raw, content_type)
+                            }
+                        }
+                    ]
+                }
             ]
-        }],
-        store=False,
+        )
+
+        text = response.choices[0].message.content or ""
+
+    elif provider == "openai":
+        response = client.responses.create(
+            model=active_model(),
+            input=[
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "input_text",
+                            "text": prompt
+                        },
+                        {
+                            "type": "input_image",
+                            "image_url": image_data_url(raw, content_type),
+                            "detail": "high"
+                        }
+                    ]
+                }
+            ],
+            store=False
+        )
+
+        text = response.output_text or ""
+
+    else:
+        return []
+
+    return search_products(
+        text + " " + caption,
+        limit=10
     )
-    text = response.output_text or ""
-    # Use detection text to retrieve relevant records.
-    return search_products(text + " " + caption, limit=10)
 
 
-def model_analyze(raw: bytes, content_type: str, caption: str, content_kind: str, products):
+def model_analyze(
+    raw: bytes,
+    content_type: str,
+    caption: str,
+    content_kind: str,
+    products
+):
     client = api_client()
+
     if not client:
         return None
+
     context = {
         "content_kind": content_kind,
         "caption": caption,
         "ci": ci_excerpt(),
         "product_knowledge": product_excerpt(products),
-        "product_kb_note": "Only these product records are supplied as likely matches. If a claim cannot be verified from them, mark REVIEW/MISSING rather than inventing data."
+        "product_kb_note": (
+            "Only these product records are supplied as likely matches. "
+            "If a product fact or claim cannot be verified from the supplied "
+            "knowledge, mark it REVIEW, MISSING DATA or UNSUPPORTED. "
+            "Do not invent product facts."
+        )
     }
+
     user_text = (
-        "Audit the uploaded LIQUI MOLY Thailand content. Check visual CI, artwork/social content, and product facts. "
-        "Pay special attention to correct LIQUI MOLY logo use and correct Racing Stripe construction and placement. "
-        "A bottom horizontal blue stripe must be continuous and unbroken.\n\n"
+        "Audit the uploaded LIQUI MOLY Thailand content. "
+        "Check visual CI, artwork/social content and product accuracy.\n"
+        "Pay special attention to correct LIQUI MOLY logo use and correct "
+        "Racing Stripe construction and placement.\n"
+        "A bottom horizontal blue Racing Stripe must be continuous and unbroken.\n"
+        "For a vertical Racing Stripe, Blue must be on the left and Red on the right.\n\n"
         + analysis_schema_instruction()
-        + "\nCONTEXT:\n" + json.dumps(context, ensure_ascii=False)
+        + "\nCONTEXT:\n"
+        + json.dumps(context, ensure_ascii=False)
     )
-    response = client.responses.create(
-        model=OPENAI_MODEL,
-        instructions=SYSTEM_PROMPT,
-        input=[{
-            "role": "user",
-            "content": [
-                {"type": "input_text", "text": user_text},
-                {"type": "input_image", "image_url": image_data_url(raw, content_type), "detail": "high"}
+
+    provider = active_provider()
+
+    if provider == "gemini":
+        response = client.chat.completions.create(
+            model=active_model(),
+            messages=[
+                {
+                    "role": "system",
+                    "content": SYSTEM_PROMPT
+                },
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": user_text
+                        },
+                        {
+                            "type": "image_url",
+                            "image_url": {
+                                "url": image_data_url(raw, content_type)
+                            }
+                        }
+                    ]
+                }
             ]
-        }],
-        store=False,
-    )
-    return try_json(response.output_text or "")
+        )
+
+        text = response.choices[0].message.content or ""
+
+    elif provider == "openai":
+        response = client.responses.create(
+            model=active_model(),
+            instructions=SYSTEM_PROMPT,
+            input=[
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "input_text",
+                            "text": user_text
+                        },
+                        {
+                            "type": "input_image",
+                            "image_url": image_data_url(raw, content_type),
+                            "detail": "high"
+                        }
+                    ]
+                }
+            ],
+            store=False
+        )
+
+        text = response.output_text or ""
+
+    else:
+        return None
+
+    return try_json(text)
 
 
 def demo_analysis(filename: str, caption: str, content_kind: str, products):
@@ -371,14 +534,12 @@ def root():
 
 @app.get("/api/status")
 def status():
-    openai_key = os.getenv("OPENAI_API_KEY", "").strip()
-    openai_model = os.getenv("OPENAI_MODEL", "gpt-5").strip()
-
     return {
         "name": "Agent 01_Brand Score 2026",
         "version": "FREE PILOT 0.2",
-        "ai_mode": bool(openai_key),
-        "model": openai_model if openai_key else None,
+        "ai_mode": ai_enabled(),
+        "ai_provider": active_provider(),
+        "model": active_model(),
         "products": len(PRODUCT_KB.get("products", [])),
         "skus": len(PRODUCT_KB.get("skus", [])),
         "ci_rules": (
@@ -406,7 +567,7 @@ async def analyze(
         raise HTTPException(413, "ไฟล์ใหญ่เกิน 12 MB")
 
     products = search_products(caption, limit=8)
-    if OPENAI_API_KEY:
+    if ai_enabled():
         try:
             detected = model_detect(raw, file.content_type, caption)
             if detected:
@@ -463,22 +624,60 @@ def ask(req: AskRequest):
     ci_words = ["ci", "logo", "โลโก้", "stripe", "racing", "เส้น", "font", "ฟอนต์", "สี", "layout", "เลย์เอาต์"]
     wants_ci = any(w in question.lower() for w in ci_words)
 
-    if OPENAI_API_KEY:
-        client = api_client()
-        ctx = {
-            "ci": ci_excerpt() if wants_ci else {"note": "CI not requested"},
-            "products": product_excerpt(products),
-            "sku_matches": skus,
-        }
-        prompt = (
-            "ตอบคำถามเป็นภาษาไทยแบบกระชับ โดยอ้างเฉพาะ CONTEXT ที่ให้มา. "
-            "แยก VERIFIED / CANDIDATE / MISSING DATA ตามความเหมาะสม. "
-            "ห้ามเปลี่ยน Recommendations เป็น Approvals และห้ามเดา vehicle fitment. "
-            "ถ้าถาม CI ให้เน้นการใช้ Logo และ Racing Stripe ที่ถูกต้อง รวมถึง blue stripe ด้านล่างต้องต่อเนื่องเมื่อใช้.\n\n"
-            f"QUESTION: {question}\n\nCONTEXT:\n{json.dumps(ctx, ensure_ascii=False)}"
+    if ai_enabled():
+    client = api_client()
+
+    ctx = {
+        "ci": ci_excerpt() if wants_ci else {"note": "CI not requested"},
+        "products": product_excerpt(products),
+        "sku_matches": skus,
+    }
+
+    prompt = (
+        "ตอบคำถามเป็นภาษาไทยแบบกระชับ โดยอ้างเฉพาะ CONTEXT ที่ให้มา. "
+        "แยก VERIFIED / CANDIDATE / MISSING DATA ตามความเหมาะสม. "
+        "ห้ามเปลี่ยน Recommendations เป็น Approvals และห้ามเดา vehicle fitment. "
+        "ถ้าถาม CI ให้เน้นการใช้ Logo และ Racing Stripe ที่ถูกต้อง รวมถึง blue stripe ด้านล่างต้องต่อเนื่องเมื่อใช้.\n\n"
+        f"QUESTION: {question}\n\nCONTEXT:\n{json.dumps(ctx, ensure_ascii=False)}"
+    )
+
+    provider = active_provider()
+
+    if provider == "gemini":
+        response = client.chat.completions.create(
+            model=active_model(),
+            messages=[
+                {
+                    "role": "system",
+                    "content": SYSTEM_PROMPT
+                },
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ]
         )
-        response = client.responses.create(model=OPENAI_MODEL, instructions=SYSTEM_PROMPT, input=prompt, store=False)
-        return {"mode":"AI", "answer": response.output_text, "matches": [p.get("Product_Name_EN") for p in products]}
+
+        answer = response.choices[0].message.content or ""
+
+    elif provider == "openai":
+        response = client.responses.create(
+            model=active_model(),
+            instructions=SYSTEM_PROMPT,
+            input=prompt,
+            store=False
+        )
+
+        answer = response.output_text or ""
+
+    else:
+        answer = ""
+
+    return {
+        "mode": "AI",
+        "answer": answer,
+        "matches": [p.get("Product_Name_EN") for p in products]
+    }
 
     # Local retrieval answer in demo mode.
     lines = ["DEMO MODE — ค้นจาก Product Knowledge แบบ local retrieval"]
